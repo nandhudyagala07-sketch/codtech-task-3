@@ -1,0 +1,82 @@
+VPN Server (vpn_server.py):
+
+import socket
+
+HOST = '0.0.0.0'
+PORT = 5555
+
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind((HOST, PORT))
+server.listen(5)
+
+print(f"VPN Server running on port {PORT}...")
+
+while True:
+    client, addr = server.accept()
+    print(f"Connected by {addr}")
+
+    while True:
+        data = client.recv(1024)
+
+        if not data:
+            break
+
+        message = data.decode()
+        print("Client:", message)
+
+        response = f"Server received: {message}"
+        client.send(response.encode())
+
+    client.close()
+
+
+VPN Client (vpn_client.py):
+
+import socket
+
+HOST = '127.0.0.1'   # Server IP
+PORT = 5555
+
+client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client.connect((HOST, PORT))
+
+print("Connected to VPN Server")
+
+while True:
+    msg = input("Enter Message (or 'exit'): ")
+
+    if msg.lower() == 'exit':
+        break
+
+    client.send(msg.encode())
+
+    response = client.recv(1024).decode()
+    print("Server:", response)
+
+client.close()
+
+
+
+
+OUTPUT:
+
+
+Server:
+
+VPN Server running on port 5555...
+Connected by ('127.0.0.1', 50120)
+
+Client: Hello VPN
+Client: Secure Communication
+
+Client:
+
+Connected to VPN Server
+
+Enter Message (or 'exit'): Hello VPN
+Server: Server received: Hello VPN
+
+Enter Message (or 'exit'): Secure Communication
+Server: Server received: Secure Communication
+
+Enter Message (or 'exit'): exit
